@@ -10,8 +10,9 @@ pnpm dev | pnpm build | pnpm typecheck
 
 # Progress
 - Phase 1 written; not installed, run, linted or tested. Lint not yet configured.
-- Phase 2 written (content models, admin editor, seed), also untested
-- Phase 3 written (dashboard topics, roadmap, cards, quizzes), also untested
-- Phase 4 written (XP, goals, streaks, unit tests), tests not run. XP writes are not transactional
-- Phase 5 written (text and screenshot grading), untested, no real API call made
-- Next: Phase 6 (install, typecheck, lint, test, build, full run-through, cleanup)
+- Phase 2 written (content models, admin editor, seed) 
+- Phase 3 written (dashboard topics, roadmap, cards, quizzes) 
+- Phase 4 written (XP, goals, streaks, unit tests),  XP writes are not transactional
+- Phase 5 written (text and screenshot grading)
+- Phase 6: lint, typecheck, build, unit tests pass; API flow run against real MongoDB with a mocked Claude API
+- Not verified: browser UI, real Claude call, Capacitor

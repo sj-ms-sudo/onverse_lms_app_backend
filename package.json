@@ -1,1 +1,1 @@
-{"name":"adlearn","private":true,"scripts":{"dev":"pnpm -r --parallel dev","build":"pnpm -r build","typecheck":"pnpm -r typecheck"}}
+{"name":"adlearn","private":true,"scripts":{"dev":"pnpm -r --parallel dev","build":"pnpm -r build","typecheck":"pnpm -r typecheck","lint":"eslint ."},"devDependencies":{"eslint":"^9.39.5","typescript-eslint":"^8.77.0"}}

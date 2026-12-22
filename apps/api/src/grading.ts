@@ -8,6 +8,7 @@ import { Model, Schema, Types } from 'mongoose';
 import { join } from 'path';
 import { localDate } from './streak';
 import { XpService } from './xp';
+import type { UserDoc } from './user.schema';
 
 export const SubmissionSchema = new Schema({
   userId: { type: Types.ObjectId, required: true },
@@ -51,16 +52,17 @@ export class GradingService {
     return this.submissions.updateMany({ userId, status: 'pending', submittedAt: { $lt: new Date(Date.now() - 5 * 60_000) } }, { status: 'error' });
   }
 
-  async submit(user: { id: string; timezone: string }, node: any, text: unknown, file?: Buffer) {
+  async submit(user: UserDoc, node: any, text: unknown, file?: Buffer) {
     const screenshot = node.task.type === 'screenshot';
+    const userId = String(user._id);
     const media = file ? imageType(file) : null;
     if (screenshot && !media) throw new BadRequestException('Upload a PNG, JPEG or WebP image up to 5 MB');
     if (!screenshot && (typeof text !== 'string' || !text.trim() || text.length > 5000))
       throw new BadRequestException('Write an answer of up to 5000 characters');
 
-    await this.expire(user.id);
+    await this.expire(userId);
     const date = localDate(new Date(), user.timezone);
-    if ((await this.submissions.countDocuments({ userId: user.id, nodeId: node.id, date })) >= 10)
+    if ((await this.submissions.countDocuments({ userId: userId, nodeId: node.id, date })) >= 10)
       throw new HttpException('Limit of 10 submissions reached. Try again tomorrow.', 429);
 
     let filePath: string | undefined;
@@ -70,7 +72,7 @@ export class GradingService {
       await writeFile(filePath, file!);
     }
     const doc = await this.submissions
-      .create({ userId: user.id, nodeId: node.id, type: node.task.type, text: screenshot ? undefined : text, filePath, date })
+      .create({ userId: userId, nodeId: node.id, type: node.task.type, text: screenshot ? undefined : text, filePath, date })
       .catch((e) => { throw e.code === 11000 ? new ConflictException('Your last submission is still being graded') : e; });
     void this.grade(doc, node.task); // background: the app polls for the result
     return { status: 'pending' };

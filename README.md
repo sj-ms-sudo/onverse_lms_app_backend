@@ -21,3 +21,5 @@ Seed demo data (prints the logins):
 For task grading, set ANTHROPIC_API_KEY in apps/api/.env.
 
 Unit tests: `pnpm --filter api test`
+
+Checks: `pnpm lint && pnpm typecheck && pnpm build`

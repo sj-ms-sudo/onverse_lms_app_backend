@@ -1,7 +1,9 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Put, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { NodeStatus, QuizResult, RoadmapNode, StudentNode, TopicSummary } from '@app/shared';
 import { Model, Schema, Types, isValidObjectId } from 'mongoose';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { GradingService } from './grading';
 import { AuthGuard, AuthRequest, PaidGuard } from './guards';
 import { localDate, visibleStreak } from './streak';
 import { XpService } from './xp';
@@ -37,6 +39,7 @@ export class StudentController {
     @InjectModel('Progress') private progress: Model<any>,
     @InjectModel('DailyActivity') private activity: Model<any>,
     private xp: XpService,
+    private grading: GradingService,
   ) {}
 
   private async done(userId: string) {
@@ -100,6 +103,7 @@ export class StudentController {
       id: n.id, topicId: String(n.topicId), title: n.title,
       cards: n.cards.map((c: any) => ({ title: c.title, text: c.text })),
       quiz: n.quiz.map((q: any) => ({ type: q.type, question: q.question, options: shuffle([...q.options]) })),
+      task: { type: n.task.type, instructions: n.task.instructions },
       steps: await this.steps(user.id, n.id),
     };
   }
@@ -109,6 +113,20 @@ export class StudentController {
     await this.open(user.id, nodeId);
     await this.xp.award(user.id, nodeId, 'cards');
     return { ok: true };
+  }
+
+  @Post('nodes/:id/submissions') @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  async submit(@Req() { user }: AuthRequest, @Param('id') nodeId: string, @Body() body: { text?: unknown }, @UploadedFile() file?: { buffer: Buffer }) {
+    const node = await this.open(user.id, nodeId);
+    const steps = await this.steps(user.id, nodeId);
+    if (!steps.includes('quiz')) throw new ForbiddenException('Pass the quiz first');
+    if (steps.includes('task')) throw new BadRequestException('You already passed this task');
+    return this.grading.submit(user, node, body?.text, file?.buffer);
+  }
+
+  @Get('nodes/:id/submission') async latest(@Req() { user }: AuthRequest, @Param('id') nodeId: string) {
+    await this.open(user.id, nodeId);
+    return this.grading.latest(user.id, nodeId);
   }
 
   // answers[i] is the chosen option text, or the full list in the student's order.

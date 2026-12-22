@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import type { QuizResult, StudentNode } from '@app/shared';
+import { Task } from '../../lib/Task';
 import { api } from '../../lib/api';
 import { useData } from '../../lib/useData';
 
@@ -66,7 +67,7 @@ function Lesson({ node }: { node: StudentNode }) {
             : <button className={button} disabled={busy || answers.some((a) => !a)} onClick={() => send(async () => setResult(await api<QuizResult>(`/student/nodes/${node.id}/quiz`, { answers })))}>Check answers</button>}
         </>
       )}
-      {step === 'task' && <p>Quiz passed. The task arrives with grading in a later phase.</p>}
+      {step === 'task' && <Task nodeId={node.id} task={node.task} />}
     </div>
   );
 }

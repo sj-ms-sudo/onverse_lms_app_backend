@@ -18,8 +18,6 @@ Seed demo data (prints the logins):
 
     pnpm --filter api seed
 
-Until task grading exists, no node becomes done. To unlock the next one, open a node, finish its cards, then run in mongosh:
-
-    db.progress.updateMany({}, { $set: { status: 'done' } })
+For task grading, set ANTHROPIC_API_KEY in apps/api/.env.
 
 Unit tests: `pnpm --filter api test`

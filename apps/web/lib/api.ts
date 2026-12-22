@@ -8,8 +8,8 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
   const token = await getToken();
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-    body: body ? JSON.stringify(body) : undefined,
+    headers: { ...(!(body instanceof FormData) && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
+    body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json();
   if (!res.ok) throw new ApiError(res.status, data.message);

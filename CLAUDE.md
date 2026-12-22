@@ -13,4 +13,5 @@ pnpm dev | pnpm build | pnpm typecheck
 - Phase 2 written (content models, admin editor, seed), also untested
 - Phase 3 written (dashboard topics, roadmap, cards, quizzes), also untested
 - Phase 4 written (XP, goals, streaks, unit tests), tests not run. XP writes are not transactional
-- Next: Phase 5 (text and screenshot grading; call XpService.award with submittedAt, then set status done)
+- Phase 5 written (text and screenshot grading), untested, no real API call made
+- Next: Phase 6 (install, typecheck, lint, test, build, full run-through, cleanup)

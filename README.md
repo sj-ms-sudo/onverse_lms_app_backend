@@ -13,3 +13,7 @@ Give a student access, or make an admin, in mongosh:
     use adlearn
     db.users.updateOne({ email: 'you@example.com' }, { $set: { paid: true } })
     db.users.updateOne({ email: 'admin@example.com' }, { $set: { role: 'admin' } })
+
+Seed demo data (prints the logins):
+
+    pnpm --filter api seed

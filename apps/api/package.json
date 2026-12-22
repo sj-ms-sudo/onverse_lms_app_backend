@@ -1,4 +1,4 @@
 {"name":"api","private":true,
-"scripts":{"dev":"nest start --watch","build":"tsc -p tsconfig.json","start":"node dist/main.js","typecheck":"tsc --noEmit"},
+"scripts":{"dev":"nest start --watch","build":"tsc -p tsconfig.json","start":"node dist/main.js","seed":"tsc -p tsconfig.json && node dist/seed.js","typecheck":"tsc --noEmit"},
 "dependencies":{"@app/shared":"workspace:*","@nestjs/common":"^11","@nestjs/core":"^11","@nestjs/jwt":"^11","@nestjs/mongoose":"^11","@nestjs/platform-express":"^11","bcryptjs":"^3","mongoose":"^8","reflect-metadata":"^0.2","rxjs":"^7"},
 "devDependencies":{"@nestjs/cli":"^11","@types/express":"^5","@types/node":"^22","typescript":"~5.9"}}

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { AuthResponse } from '@app/shared';
 import { api } from '../lib/api';
+import { Editor } from './Editor';
 import { clearToken, setToken } from '../lib/token';
 
 export default function Admin() {
@@ -26,7 +27,7 @@ export default function Admin() {
     setBusy(false);
   }
 
-  if (signedIn) return <p>Signed in as admin. The content editor arrives in the next phase.</p>;
+  if (signedIn) return <Editor />;
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <h1 className="text-2xl font-bold">Admin login</h1>

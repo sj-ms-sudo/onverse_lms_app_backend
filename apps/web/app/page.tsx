@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Me } from '@app/shared';
 import { api, ApiError } from '../lib/api';
 import { clearToken } from '../lib/token';
+import { Topics } from '../lib/Topics';
 
 export default function Home() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-3">
       <h1 className="text-2xl font-bold">{me.paid ? 'Dashboard' : 'Locked'}</h1>
-      <p>{me.paid ? 'Topics arrive in the next phase.' : 'Your account doesn’t have access yet.'}</p>
+      {me.paid ? <Topics /> : <p>Your account doesn’t have access yet.</p>}
       <button onClick={logout} className="self-start underline">Log out</button>
     </div>
   );

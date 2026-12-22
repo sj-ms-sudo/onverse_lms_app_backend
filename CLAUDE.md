@@ -11,4 +11,5 @@ pnpm dev | pnpm build | pnpm typecheck
 # Progress
 - Phase 1 written; not installed, run, linted or tested. Lint not yet configured.
 - Phase 2 written (content models, admin editor, seed), also untested
-- Next: Phase 3 (dashboard, roadmap, cards, quizzes)
+- Phase 3 written (dashboard topics, roadmap, cards, quizzes), also untested
+- Next: Phase 4 (XP, daily goals, streaks with tests; adds them to the dashboard)

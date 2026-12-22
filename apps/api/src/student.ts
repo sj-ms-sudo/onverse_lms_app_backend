@@ -1,8 +1,10 @@
-import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { NodeStatus, QuizResult, RoadmapNode, StudentNode, TopicSummary } from '@app/shared';
 import { Model, Schema, Types, isValidObjectId } from 'mongoose';
 import { AuthGuard, AuthRequest, PaidGuard } from './guards';
+import { localDate, visibleStreak } from './streak';
+import { XpService } from './xp';
 
 export const ProgressSchema = new Schema(
   {
@@ -33,6 +35,8 @@ export class StudentController {
     @InjectModel('Topic') private topics: Model<any>,
     @InjectModel('Node') private nodes: Model<any>,
     @InjectModel('Progress') private progress: Model<any>,
+    @InjectModel('DailyActivity') private activity: Model<any>,
+    private xp: XpService,
   ) {}
 
   private async done(userId: string) {
@@ -43,6 +47,22 @@ export class StudentController {
   private status(node: any, done: Set<string>): NodeStatus {
     if (done.has(node.id)) return 'done';
     return node.prerequisiteIds.every((p: unknown) => done.has(String(p))) ? 'open' : 'locked';
+  }
+
+  @Get('dashboard') async dashboard(@Req() { user }: AuthRequest) {
+    const today = localDate(new Date(), user.timezone);
+    const day = await this.activity.findOne({ userId: user.id, date: today });
+    return {
+      streak: visibleStreak(user.streak, today), todayXp: day?.xpEarned ?? 0, todayGoalXp: day?.goalXp ?? user.dailyGoalXp,
+      dailyGoalXp: user.dailyGoalXp, xpTotal: user.xpTotal,
+    };
+  }
+
+  @Put('goal') async goal(@Req() { user }: AuthRequest, @Body() body: { goal?: unknown }) {
+    if (![20, 40, 60].includes(body?.goal as number)) throw new BadRequestException('Goal must be 20, 40 or 60');
+    user.dailyGoalXp = body.goal as number;
+    await user.save();
+    return { ok: true };
   }
 
   @Get('topics') async list(@Req() { user }: AuthRequest): Promise<TopicSummary[]> {
@@ -73,10 +93,6 @@ export class StudentController {
     return (await this.progress.findOne({ userId, nodeId }))?.awardedSteps ?? [];
   }
 
-  private async complete(userId: string, nodeId: string, step: 'cards' | 'quiz') {
-    await this.progress.updateOne({ userId, nodeId }, { $addToSet: { awardedSteps: step } }, { upsert: true });
-  }
-
   @Get('nodes/:id') async node(@Req() { user }: AuthRequest, @Param('id') nodeId: string): Promise<StudentNode> {
     const n = await this.open(user.id, nodeId);
     // Built field by field so answers and rubrics are never sent.
@@ -91,7 +107,7 @@ export class StudentController {
   @Post('nodes/:id/cards') @HttpCode(200)
   async cards(@Req() { user }: AuthRequest, @Param('id') nodeId: string) {
     await this.open(user.id, nodeId);
-    await this.complete(user.id, nodeId, 'cards');
+    await this.xp.award(user.id, nodeId, 'cards');
     return { ok: true };
   }
 
@@ -108,7 +124,7 @@ export class StudentController {
       return Array.isArray(given) && given.length === q.options.length && q.options.every((o: string, j: number) => given[j] === o);
     });
     const score = Math.round((100 * correct.filter(Boolean).length) / correct.length);
-    if (score >= 70) await this.complete(user.id, nodeId, 'quiz');
+    if (score >= 70) await this.xp.award(user.id, nodeId, 'quiz');
     return { passed: score >= 70, score, correct };
   }
 }

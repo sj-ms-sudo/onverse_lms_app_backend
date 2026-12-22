@@ -5,6 +5,7 @@ import type { Me } from '@app/shared';
 import { api, ApiError } from '../lib/api';
 import { clearToken } from '../lib/token';
 import { Topics } from '../lib/Topics';
+import { StatsPanel } from '../lib/Stats';
 
 export default function Home() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-3">
       <h1 className="text-2xl font-bold">{me.paid ? 'Dashboard' : 'Locked'}</h1>
-      {me.paid ? <Topics /> : <p>Your account doesn’t have access yet.</p>}
+      {me.paid ? <><StatsPanel /><Topics /></> : <p>Your account doesn’t have access yet.</p>}
       <button onClick={logout} className="self-start underline">Log out</button>
     </div>
   );

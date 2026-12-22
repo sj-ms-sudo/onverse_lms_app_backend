@@ -7,3 +7,4 @@ export interface RoadmapNode { id: string; moduleTitle: string; title: string; s
 export interface StudentQuestion { type: 'choice' | 'order'; question: string; options: string[] }
 export interface StudentNode { id: string; topicId: string; title: string; cards: { title: string; text: string }[]; quiz: StudentQuestion[]; steps: string[] }
 export interface QuizResult { passed: boolean; score: number; correct: boolean[] }
+export interface Dashboard { streak: number; todayXp: number; todayGoalXp: number; dailyGoalXp: number; xpTotal: number }

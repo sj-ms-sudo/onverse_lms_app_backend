@@ -100,6 +100,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@capacitor/ios':
+        specifier: ^9.2.1
+        version: 9.2.1(@capacitor/core@9.2.1)
       next:
         specifier: ^16
         version: 16.5.3(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -191,6 +194,14 @@ packages:
 
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
+
+  '@capacitor/core@9.2.1':
+    resolution: {integrity: sha512-yckk7ImcP0zO3Ic9bK1SMx32YN8l86Hkfd69a5jBYtwPjfjjsEWrk37vukJLw/15jrUyKkbSvEZ5IHxbXPO8+w==}
+
+  '@capacitor/ios@9.2.1':
+    resolution: {integrity: sha512-+BuxY5Q/N85J4MRp94SoUx8F9hjwgWWMLatb+x4Bk9ElEAOGTqsYrWTj8NI8nX5MzAYAbBK66+c4Hhce7p7pGg==}
+    peerDependencies:
+      '@capacitor/core': ^9.2.0
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -2613,6 +2624,14 @@ snapshots:
   '@babel/runtime@7.29.20': {}
 
   '@borewit/text-codec@0.2.3': {}
+
+  '@capacitor/core@9.2.1':
+    dependencies:
+      tslib: 2.9.1
+
+  '@capacitor/ios@9.2.1(@capacitor/core@9.2.1)':
+    dependencies:
+      '@capacitor/core': 9.2.1
 
   '@colors/colors@1.5.0':
     optional: true

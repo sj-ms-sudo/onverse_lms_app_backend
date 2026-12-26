@@ -10,6 +10,8 @@ export class User {
   @Prop({ type: String, default: 'UTC' }) timezone: string;
   @Prop({ type: Number, enum: [20, 40, 60], default: 20 }) dailyGoalXp: number;
   @Prop({ type: Number, default: 0 }) xpTotal: number;
+  @Prop({ type: { name: String, phone: String, city: String, education: String, about: String }, _id: false, default: {} })
+  details: { name?: string; phone?: string; city?: string; education?: string; about?: string };
   @Prop({
     type: { current: Number, longest: Number, lastGoalDate: String },
     _id: false,

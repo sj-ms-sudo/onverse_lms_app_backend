@@ -30,7 +30,7 @@ function shuffle(items: string[]) {
   return out;
 }
 
-@Controller('student')
+@Controller(['student', 'learn'])
 @UseGuards(AuthGuard, PaidGuard)
 export class StudentController {
   constructor(

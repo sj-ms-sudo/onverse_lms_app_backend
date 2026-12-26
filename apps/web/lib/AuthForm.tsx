@@ -32,13 +32,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <input name="email" type="email" required placeholder="Email" className="rounded border p-3" />
-      <input name="password" type="password" required minLength={8} placeholder="Password" className="rounded border p-3" />
+    <form onSubmit={submit} className="stack">
+      <div className="art" aria-hidden />
+      <h1 className="title">{title}</h1>
+      <input name="email" type="email" required placeholder="Email" className="input" />
+      <input name="password" type="password" required minLength={8} placeholder="Password" className="input" />
       {error && <p role="alert" className="text-red-600">{error}</p>}
-      <button disabled={busy} className="rounded bg-blue-700 p-3 text-white disabled:opacity-50">{busy ? 'Please wait…' : title}</button>
-      <Link href={mode === 'login' ? '/signup' : '/login'} className="underline">
+      <button disabled={busy} className="btn">{busy ? 'Please wait…' : title}</button>
+      <Link href={mode === 'login' ? '/signup' : '/login'} className="pill self-center!">
         {mode === 'login' ? 'Create an account' : 'I already have an account'}
       </Link>
     </form>

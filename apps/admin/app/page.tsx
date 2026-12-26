@@ -3,7 +3,22 @@ import { useState } from 'react';
 import type { AuthResponse } from '@app/shared';
 import { api } from '../lib/api';
 import { Editor } from './Editor';
+import { Students } from './Students';
+import { Videos } from './Videos';
 import { clearToken, setToken } from '../lib/token';
+
+const tabs = { Students, Roadmap: Editor, Videos };
+
+// All panels stay mounted, so switching tabs never loses unsaved work.
+function Shell() {
+  const [tab, setTab] = useState('Students');
+  return (
+    <>
+      <nav className="tabs">{Object.keys(tabs).map((t) => <button key={t} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>)}</nav>
+      {Object.entries(tabs).map(([name, Panel]) => <div key={name} className="panel" hidden={name !== tab}><Panel /></div>)}
+    </>
+  );
+}
 
 export default function Admin() {
   const [signedIn, setSignedIn] = useState(false);
@@ -27,7 +42,7 @@ export default function Admin() {
     setBusy(false);
   }
 
-  if (signedIn) return <Editor />;
+  if (signedIn) return <Shell />;
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <h1 className="text-2xl font-bold">Admin login</h1>

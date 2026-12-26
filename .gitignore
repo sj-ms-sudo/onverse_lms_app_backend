@@ -7,3 +7,5 @@ out
 uploads
 next-env.d.ts
 *.tsbuildinfo
+
+.git-api-backup/

@@ -1,13 +1,13 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import type { StudentNode, SubmissionResult } from '@app/shared';
+import type { StudentNode, SubmissionResult } from './types';
 import { api } from './api';
 
 export function Task({ nodeId, task }: { nodeId: string; task: StudentNode['task'] }) {
   const [result, setResult] = useState<SubmissionResult | { status: null }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const path = `/student/nodes/${nodeId}`;
+  const path = `/learn/nodes/${nodeId}`;
   const load = useCallback(() => {
     api<SubmissionResult>(`${path}/submission`).then((r) => { setResult(r); setError(''); }, (e: Error) => setError(e.message));
   }, [path]);
@@ -31,24 +31,31 @@ export function Task({ nodeId, task }: { nodeId: string; task: StudentNode['task
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="whitespace-pre-wrap">{task.instructions}</p>
+    <div className="stack">
+      <p className="card lilac whitespace-pre-wrap">{task.instructions}</p>
       {error && <p role="alert" className="text-red-600">{error} <button onClick={load} className="underline">Retry</button></p>}
       {!result && !error && <p>Loading…</p>}
       {result?.status === 'pending' && <p role="status">Grading…</p>}
       {result?.status === 'error' && <p role="alert">Grading failed. Please submit again.</p>}
       {(result?.status === 'passed' || result?.status === 'failed') && (
-        <p role="status">{result.status === 'passed' ? 'Passed' : 'Not passed yet'} ({result.score}/100). {result.feedback}</p>
+        <div role="status" className="stack">
+          <h2 className="title">{result.status === 'passed' ? 'Passed' : 'Almost there'}</h2>
+          <div className={`card ${result.status === 'passed' ? 'mint' : 'rose'}`}>
+            <p className="muted">Your score</p>
+            <p className="text-8xl leading-none">{result.score}<span className="text-3xl">/100</span></p>
+          </div>
+          <p className="card white">{result.feedback}</p>
+        </div>
       )}
       {result && result.status !== 'pending' && result.status !== 'passed' && (
-        <form onSubmit={submit} className="flex flex-col gap-2">
+        <form onSubmit={submit} className="stack">
           {task.type === 'screenshot' ? (
             <>
               <p>Hide personal and card details before uploading.</p>
-              <input name="image" type="file" required accept="image/png,image/jpeg,image/webp" />
+              <input name="image" type="file" required accept="image/png,image/jpeg,image/webp" className="input" />
             </>
-          ) : <textarea name="text" required maxLength={5000} rows={6} className="rounded border p-2" />}
-          <button disabled={busy} className="rounded bg-blue-700 p-3 text-white disabled:opacity-50">{busy ? 'Sending…' : 'Submit'}</button>
+          ) : <textarea name="text" required maxLength={5000} rows={6} className="input" />}
+          <button disabled={busy} className="btn">{busy ? 'Sending…' : 'Submit'}</button>
         </form>
       )}
     </div>

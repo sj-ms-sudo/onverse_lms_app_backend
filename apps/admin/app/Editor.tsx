@@ -66,7 +66,7 @@ export function Editor() {
       {node ? (
         <>
           <Field label="Module" value={node.moduleTitle} set={(moduleTitle) => change({ moduleTitle })} />
-          <Field label="Node title" value={node.title} set={(title) => change({ title })} />
+          <Field label="Step title" value={node.title} set={(title) => change({ title })} />
           <h2 className="font-bold">Prerequisites</h2>
           {nodes?.filter((n) => n._id !== node._id).map((n) => (
             <label key={n._id}><input type="checkbox" checked={node.prerequisiteIds.includes(n._id)} onChange={(e) => change({ prerequisiteIds: e.target.checked ? [...node.prerequisiteIds, n._id] : node.prerequisiteIds.filter((p: string) => p !== n._id) })} /> {n.title}</label>
@@ -98,25 +98,25 @@ export function Editor() {
           <Field label="Instructions" area value={node.task.instructions} set={(instructions) => task({ instructions })} />
           <Field label="Rubric, one item per line" area value={node.task.rubric.join('\n')} set={(v) => task({ rubric: lines(v) })} />
           <Field label="Pass score (0 to 100)" value={String(node.task.passScore)} set={(v) => task({ passScore: Number(v) || 0 })} />
-          <button className={btn} onClick={submitNode}>Save node</button>
+          <button className={btn} onClick={submitNode}>Save step</button>
           <button className={btn} onClick={() => setNode(undefined)}>Cancel</button>
         </>
       ) : topic ? (
         <>
-          <button className="self-start underline" onClick={() => { setTopic(undefined); void run(loadTopics); }}>All topics</button>
-          <Field label="Topic title" value={topic.title} set={(title) => setTopic({ ...topic, title })} />
+          <button className="self-start underline" onClick={() => { setTopic(undefined); void run(loadTopics); }}>All roadmaps</button>
+          <Field label="Roadmap title" value={topic.title} set={(title) => setTopic({ ...topic, title })} />
           <Field label="Description" area value={topic.description} set={(description) => setTopic({ ...topic, description })} />
           <label><input type="checkbox" checked={topic.published} onChange={(e) => setTopic({ ...topic, published: e.target.checked })} /> Published</label>
-          <button className={btn} onClick={() => run(() => save('topics', topic))}>Save topic</button>
-          <h2 className="font-bold">Nodes</h2>
+          <button className={btn} onClick={() => run(() => save('topics', topic))}>Save roadmap</button>
+          <h2 className="font-bold">Steps</h2>
           {list('nodes', nodes, setNode)}
-          <button className={btn} onClick={() => setNode(blank())}>New node</button>
+          <button className={btn} onClick={() => setNode(blank())}>New step</button>
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-bold">Topics</h1>
+          <h1 className="text-2xl font-bold">Roadmaps</h1>
           {list('topics', topics, open)}
-          <button className={btn} onClick={() => run(async () => { await save('topics', { title: 'New topic' }); await loadTopics(); })}>New topic</button>
+          <button className={btn} onClick={() => run(async () => { await save('topics', { title: 'New roadmap' }); await loadTopics(); })}>New roadmap</button>
         </>
       )}
     </div>

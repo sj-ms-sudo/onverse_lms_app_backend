@@ -1,1 +1,17 @@
 @import "tailwindcss";
+body{background:#eef3ff;color:#0c0f1f;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;min-height:100vh}
+h1,h2,.tabs button{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+.tabs{display:flex;gap:6px;position:sticky;top:8px;z-index:2;background:#fffc;backdrop-filter:blur(16px);padding:6px;border-radius:99px;box-shadow:0 8px 24px -18px #0006;margin-bottom:20px}
+.tabs button{flex:1;border:0;background:none}
+.tabs button[aria-current]{background:linear-gradient(145deg,#4e7bff,#2647c9);color:#fff}
+.panel>section,.panel>div{background:#fff;border-radius:24px;padding:24px;margin:0;box-shadow:0 12px 28px -22px #0007}
+input:not([type=checkbox]),textarea,select{background:#f6f8ff;border:1px solid #cbd6f5;border-radius:14px;padding:10px 14px}
+textarea{min-height:96px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:#2647c9}
+button{border-radius:99px;border:1px solid #cbd6f5;background:#fff;padding:8px 18px;min-height:44px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+form button{background:linear-gradient(145deg,#ff9a62,#ff5a32);border:0;font-weight:700}
+button.underline{text-decoration:none;text-align:left;border-color:transparent;background:#f0f4ff}
+fieldset{border:1px solid #dbe3fb;border-radius:18px;padding:14px}
+:focus-visible{outline:3px solid #1e3a9f;outline-offset:2px}

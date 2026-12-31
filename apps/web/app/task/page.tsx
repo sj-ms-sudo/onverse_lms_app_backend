@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { play } from '../../lib/sound';
 import { api, fileUrl } from '../../lib/api';
 import { taskState } from '../../lib/taskState';
 import type { OfflineTask } from '../../lib/types';
@@ -18,6 +19,11 @@ function Task() {
   }, [id]);
   useEffect(load, [load]);
   const pending = task?.submission?.ai.status === 'pending';
+  const waited = useRef(false);
+  useEffect(() => {
+    if (waited.current && !pending && task?.submission?.ai.status === 'done') play((task.submission.ai.score ?? 0) >= task.passScore ? 'pass' : 'wrong');
+    waited.current = pending;
+  }, [pending, task]);
   useEffect(() => {
     if (!pending) return;
     const timer = setInterval(load, 3000);

@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { celebrateGoal, play } from './sound';
 import type { StudentNode, SubmissionResult } from './types';
 import { api } from './api';
 
@@ -12,6 +13,13 @@ export function Task({ nodeId, task }: { nodeId: string; task: StudentNode['task
     api<SubmissionResult>(`${path}/submission`).then((r) => { setResult(r); setError(''); }, (e: Error) => setError(e.message));
   }, [path]);
   useEffect(load, [load]);
+  // Only a result that arrives while the student waits makes a sound, not reopening an old one.
+  const was = useRef<string | null>(null);
+  useEffect(() => {
+    if (was.current === 'pending' && result?.status === 'passed') { play('finish'); void celebrateGoal(); }
+    if (was.current === 'pending' && result?.status === 'failed') play('wrong');
+    was.current = result?.status ?? null;
+  }, [result]);
   useEffect(() => {
     if (result?.status !== 'pending') return;
     const timer = setTimeout(load, 2000);

@@ -9,7 +9,7 @@ const base = () => process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 async function send(path: string, init: RequestInit = {}) {
   const token = await getToken();
   const res = await fetch(base() + path, { ...init, headers: { ...init.headers, ...(token && { Authorization: `Bearer ${token}` }) } });
-  if (res.status === 401 && path !== '/auth/login') {
+  if (res.status === 401 && path !== '/auth/login' && !path.startsWith('/auth/otp/')) {
     await clearToken();
     window.location.href = '/login';
   }

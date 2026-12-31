@@ -6,6 +6,7 @@ import type { QuizResult, StudentNode } from '../../lib/types';
 import { Task } from '../../lib/Task';
 import { api } from '../../lib/api';
 import { useData } from '../../lib/useData';
+import { celebrateGoal, play } from '../../lib/sound';
 
 const button = 'btn';
 
@@ -31,7 +32,7 @@ function Lesson({ node }: { node: StudentNode }) {
   };
   const nextCard = () => card < node.cards.length - 1
     ? setCard(card + 1)
-    : send(async () => { await api(`/learn/nodes/${node.id}/cards`, {}); setStep('quiz'); });
+    : send(async () => { await api(`/learn/nodes/${node.id}/cards`, {}); void celebrateGoal(); setStep('quiz'); });
 
   return (
     <div className="stack">
@@ -67,7 +68,12 @@ function Lesson({ node }: { node: StudentNode }) {
           {result && <p role="status" className="card white">{result.score}%. {result.passed ? 'Passed.' : 'You need 70%. Try again.'}</p>}
           {result?.passed
             ? <button className={button} onClick={() => setStep('task')}>Continue</button>
-            : <button className={button} disabled={busy || answers.some((a) => !a)} onClick={() => send(async () => setResult(await api<QuizResult>(`/learn/nodes/${node.id}/quiz`, { answers })))}>Check answers</button>}
+            : <button className={button} disabled={busy || answers.some((a) => !a)} onClick={() => send(async () => {
+                const r = await api<QuizResult>(`/learn/nodes/${node.id}/quiz`, { answers });
+                setResult(r);
+                play(r.passed ? 'correct' : 'wrong');
+                if (r.passed) void celebrateGoal();
+              })}>Check answers</button>}
         </>
       )}
       {step === 'task' && <Task nodeId={node.id} task={node.task} />}

@@ -1,4 +1,4 @@
-export interface Profile { name: string; mode: 'ONLINE' | 'OFFLINE'; courses: Course[] }
+export interface Profile { name: string; email?: string; details?: Record<string, string | undefined>; mode: 'ONLINE' | 'OFFLINE'; courses: Course[] }
 export interface Course { _id: string; title: string; description?: string; highlights?: { title: string; text?: string }[]; sheet?: { heading: string; prompts: { title: string; text: string }[] }[] }
 export interface Video { _id: string; title: string; description?: string; durationSeconds?: number; thumbnailUrl?: string; prompts?: { title: string; text: string }[] }
 export interface Dashboard { streak: number; todayXp: number; todayGoalXp: number; dailyGoalXp: number; xpTotal: number }

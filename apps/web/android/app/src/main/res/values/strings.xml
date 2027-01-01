@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Onverse LMS</string>
+    <string name="title_activity_main">Onverse LMS</string>
+    <string name="package_name">in.onverse.lms</string>
+    <string name="custom_url_scheme">in.onverse.lms</string>
+</resources>

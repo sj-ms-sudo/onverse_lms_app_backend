@@ -97,3 +97,14 @@ body{font-variant-numeric:tabular-nums}
 .player.big{position:fixed;inset:0;z-index:20}
 .player:fullscreen iframe,.player.big iframe{width:min(100vw,calc(100dvh * var(--r)));height:min(100dvh,calc(100vw / var(--r)))}
 .player .close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+
+/* ---- forest roadmap ---- */
+.forest{background:#86BC35;border-radius:28px;overflow:hidden;isolation:isolate}
+.forest .scenery{position:absolute;inset:0;width:100%;height:100%;fill:initial}
+.forest .trail{overflow:visible}
+.forest .stop{width:150px;gap:2px;translate:-50% -32px}
+.forest .stop .sphere{width:64px;height:64px;border-radius:50%;border:7px solid #6F6E78;background:#F7F4FF;color:#2A0A57;box-shadow:0 6px 0 #4A4953,0 10px 14px #0005}
+.forest .stop .sphere.done{border-color:#2647C9;box-shadow:0 6px 0 #1B3291,0 10px 14px #0005}
+.forest .stop .sphere.current{border-color:#FF6A3D;box-shadow:0 6px 0 #B83D18;font-size:24px}
+.forest .tag{background:#fffffff0;color:var(--ink);font-size:13px;line-height:1.25;border-radius:12px;padding:3px 9px;box-shadow:0 2px 5px #0003;backdrop-filter:none}
+.forest .btn{position:absolute;top:10px;min-height:44px;padding:0 16px;white-space:nowrap}.forest .btn.after{left:calc(50% + 40px)}.forest .btn.before{right:calc(50% + 40px)}

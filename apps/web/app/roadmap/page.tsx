@@ -6,8 +6,10 @@ import type { RoadmapNode, TopicSummary } from '../../lib/types';
 import { useData } from '../../lib/useData';
 import { Mascot } from '../../lib/Mascot';
 import { Dock } from '../../lib/Dock';
+import { Scenery } from '../../lib/Scenery';
 
-const X = [26, 70, 68, 30];
+const X = [68, 40, 24, 40, 68, 76];
+const STEP = 128;
 const toCurrent = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
 
 function Roadmap({ topic, topics }: { topic: string; topics: TopicSummary[] }) {
@@ -15,8 +17,10 @@ function Roadmap({ topic, topics }: { topic: string; topics: TopicSummary[] }) {
   if (status || !data) return <>{status}<Dock active="Roadmap" /></>;
   const current = data.find((n) => n.status === 'open');
   const done = data.filter((n) => n.status === 'done').length;
-  const height = data.length * 160;
-  const y = (i: number) => height - 90 - i * 160;
+  const height = Math.max(data.length * STEP + 80, 480);
+  const y = (i: number) => height - 90 - i * STEP;
+  const at = (i: number) => X[i % X.length];
+  const leg = (i: number) => `M${at(i)} ${y(i)}C${at(i)} ${y(i) - STEP / 2},${at(i + 1)} ${y(i + 1) + STEP / 2},${at(i + 1)} ${y(i + 1)}`;
   return (
     <div className="stack">
       {topics.length > 1 && (
@@ -34,12 +38,17 @@ function Roadmap({ topic, topics }: { topic: string; topics: TopicSummary[] }) {
           <p className="card rose">{done === data.length ? 'You finished every step.' : `${data.length - done} ${data.length - done === 1 ? 'step' : 'steps'} to go`}</p>
         </div>
       )}
-      <div className="map" style={{ height }}>
-        <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
-          {data.slice(1).map((n, i) => {
-            const d = `M${X[i % 4]} ${y(i)}C${X[i % 4]} ${y(i) - 90},${X[(i + 1) % 4]} ${y(i + 1) + 90},${X[(i + 1) % 4]} ${y(i + 1)}`;
-            return <path key={n.id} d={d} vectorEffect="non-scaling-stroke" strokeWidth="30" strokeLinecap="round" stroke={data[i].status === 'done' ? '#3D6BFF' : '#C5D3FA'} />;
-          })}
+      <div className="map forest" style={{ height }}>
+        <Scenery height={height} />
+        <svg className="trail" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
+          {data.slice(1).map((n, i) => (
+            <g key={n.id}>
+              <path d={leg(i)} vectorEffect="non-scaling-stroke" strokeWidth="34" strokeLinecap="round" stroke="#A9762F" />
+            </g>
+          ))}
+          {data.slice(1).map((n, i) => (
+            <path key={n.id} d={leg(i)} vectorEffect="non-scaling-stroke" strokeWidth="26" strokeLinecap="round" stroke={data[i].status === 'done' ? '#FFD45C' : '#EBC27A'} />
+          ))}
         </svg>
         {data.map((n, i) => {
           const state = n === current ? 'current' : n.status;
@@ -47,8 +56,8 @@ function Roadmap({ topic, topics }: { topic: string; topics: TopicSummary[] }) {
           const inner = (
             <>
               <span className={`sphere ${state} ${last ? 'hex' : ''}`}>
-                {n.status === 'done' ? '✓' : n.status === 'locked' ? (
-                  <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden>
+                {n.status === 'locked' && last ? (
+                  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
                     <path d="M10 15v-4a6 6 0 0112 0v4" fill="none" stroke="#9DB4F5" strokeWidth="4" strokeLinecap="round" />
                     <rect x="5" y="13" width="22" height="17" rx="8" fill="#4E7BFF" />
                     <rect x="8" y="15" width="16" height="5" rx="2.5" fill="#fff" opacity=".3" />
@@ -58,10 +67,10 @@ function Roadmap({ topic, topics }: { topic: string; topics: TopicSummary[] }) {
               </span>
               {n.status === 'done' && <span className="text-[#FF643D]" aria-hidden>★★★</span>}
               <span className="tag">{n.title}</span>
-              {n === current && <span className="btn">Start step {i + 1}</span>}
+              {n === current && <span className={`btn ${at(i) > 50 ? 'before' : 'after'}`}>Start step {i + 1}</span>}
             </>
           );
-          const props = { className: 'stop', style: { left: `${X[i % 4]}%`, top: y(i) }, 'aria-label': `${n.moduleTitle}: ${n.title} (${n.status})` };
+          const props = { className: 'stop', style: { left: `${at(i)}%`, top: y(i) }, 'aria-label': `${n.moduleTitle}: ${n.title} (${n.status})` };
           return n.status === 'locked'
             ? <div key={n.id} role="group" {...props}>{inner}</div>
             : <Link key={n.id} ref={n === current ? toCurrent : undefined} href={`/node?id=${n.id}`} {...props}>{inner}</Link>;

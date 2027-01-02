@@ -1,0 +1,29 @@
+name: APK
+on:
+  push:
+    branches: [feat/forest-roadmap-sounds, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12.31.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.API_URL }}
+      - run: pnpm exec cap sync android
+        working-directory: apps/web
+      - run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: apps/web/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onverse-lms-apk
+          path: apps/web/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
